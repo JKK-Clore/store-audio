@@ -42,7 +42,9 @@
           "volume": 1
         }
       ],
-      "SCB": []
+      "SCB": [
+        "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/yas-good.m4a"
+      ]
     },
     "global": {
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/tanisha-1.m4a": {
@@ -50,7 +52,8 @@
       },
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/tanisha-2.mp3": {
         "until": "2026-11-29"
-      }
+      },
+      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/yas-good.m4a": {}
     },
     "loudness": {
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/aliya-announcement-2-good.m4a": -33.4,
@@ -60,7 +63,8 @@
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/close/15m.mp3": -21,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/close/2m.mp3": -19.4,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/close/30m.mp3": -19.1,
-      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/close/5m.mp3": -20.3
+      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/close/5m.mp3": -20.3,
+      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/yas-good.m4a": -22.9
     }
   },
   "filler": {
