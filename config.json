@@ -42,9 +42,7 @@
           "volume": 1
         }
       ],
-      "SCB": [
-        "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/aliya-announcement-2-good.m4a"
-      ]
+      "SCB": []
     },
     "global": {
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/tanisha-1.m4a": {
