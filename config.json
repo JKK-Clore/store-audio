@@ -29,11 +29,6 @@
     "tracks": [],
     "byBranch": {
       "BLW": [
-        {
-          "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-3.m4a",
-          "level": 3,
-          "volume": 1
-        },
         "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-4.m4a",
         "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-copy.m4a"
       ],
@@ -70,7 +65,10 @@
         "enabled": true,
         "intervalMin": 15,
         "volume": 1,
-        "borrowLevels": {}
+        "borrowLevels": {},
+        "promoOff": [
+          "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-3.m4a"
+        ]
       },
       "filler": {
         "tracks": [
