@@ -34,7 +34,11 @@
           "from": "2026-12-01",
           "until": "2026-12-13"
         },
-        "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-copy.m4a",
+        {
+          "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-copy.m4a",
+          "from": "2026-12-01",
+          "until": "2026-12-13"
+        },
         "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-3.m4a"
       ],
       "SCB": [
@@ -49,7 +53,10 @@
         "from": "2026-12-01",
         "until": "2026-12-13"
       },
-      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-copy.m4a": {}
+      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-copy.m4a": {
+        "from": "2026-12-01",
+        "until": "2026-12-13"
+      }
     },
     "loudness": {
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/close/15m.mp3": -21,
