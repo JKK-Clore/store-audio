@@ -28,27 +28,15 @@
     "volume": 1,
     "tracks": [],
     "byBranch": {
-      "BLW": [
-        {
-          "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/tanisha-2.mp3",
-          "until": "2026-11-29",
-          "level": 3,
-          "volume": 1
-        }
-      ],
+      "BLW": [],
       "SCB": [
         "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/yas-good.m4a",
         "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/fareedah-good-good.m4a",
         "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/sarah-good-good.m4a"
       ]
     },
-    "global": {
-      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/tanisha-2.mp3": {
-        "until": "2026-11-29"
-      }
-    },
+    "global": {},
     "loudness": {
-      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/tanisha-2.mp3": -36.2,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/close/15m.mp3": -21,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/close/2m.mp3": -19.4,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/close/30m.mp3": -19.1,
