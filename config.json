@@ -33,7 +33,8 @@
           "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-3.m4a",
           "level": 3,
           "volume": 1
-        }
+        },
+        "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-4.m4a"
       ],
       "SCB": [
         "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/yas-good.m4a",
@@ -42,7 +43,8 @@
       ]
     },
     "global": {
-      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-3.m4a": {}
+      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-3.m4a": {},
+      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-4.m4a": {}
     },
     "loudness": {
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/close/15m.mp3": -21,
@@ -52,7 +54,8 @@
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/yas-good.m4a": -22.9,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/fareedah-good-good.m4a": -25.1,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/sarah-good-good.m4a": -23.9,
-      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-3.m4a": -18
+      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-3.m4a": -18,
+      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-4.m4a": -17.6
     }
   },
   "filler": {
