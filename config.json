@@ -32,7 +32,9 @@
         {
           "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-4.m4a",
           "from": "2026-12-01",
-          "until": "2026-12-13"
+          "until": "2026-12-13",
+          "level": 4,
+          "volume": 1.6
         },
         {
           "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-copy.m4a",
