@@ -30,12 +30,6 @@
     "byBranch": {
       "BLW": [
         {
-          "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/tanisha-1.m4a",
-          "until": "2026-11-29",
-          "level": 3,
-          "volume": 1
-        },
-        {
           "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/tanisha-2.mp3",
           "until": "2026-11-29",
           "level": 3,
@@ -49,15 +43,11 @@
       ]
     },
     "global": {
-      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/tanisha-1.m4a": {
-        "until": "2026-11-29"
-      },
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/tanisha-2.mp3": {
         "until": "2026-11-29"
       }
     },
     "loudness": {
-      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/tanisha-1.m4a": -37.1,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/tanisha-2.mp3": -36.2,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/close/15m.mp3": -21,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/close/2m.mp3": -19.4,
