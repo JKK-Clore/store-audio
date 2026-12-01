@@ -30,7 +30,8 @@
     "byBranch": {
       "BLW": [
         "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-4.m4a",
-        "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-copy.m4a"
+        "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-copy.m4a",
+        "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-3.m4a"
       ],
       "SCB": [
         "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/yas-good.m4a",
@@ -65,10 +66,7 @@
         "enabled": true,
         "intervalMin": 15,
         "volume": 1,
-        "borrowLevels": {},
-        "promoOff": [
-          "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-3.m4a"
-        ]
+        "borrowLevels": {}
       },
       "filler": {
         "tracks": [
