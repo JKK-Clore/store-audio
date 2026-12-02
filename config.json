@@ -91,7 +91,7 @@
     "BLW": {
       "audio": {
         "enabled": true,
-        "intervalMin": 15,
+        "intervalMin": 30,
         "volume": 1,
         "borrowLevels": {}
       },
