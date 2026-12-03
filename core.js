@@ -26,8 +26,18 @@
     return out;
   }
 
+  function effectiveBranch(rawCfg) {
+    const own = String(window.CLORE_BRANCH || '').trim().toUpperCase();
+    if (own) return own;
+    const a = rawCfg && rawCfg.audio;
+    const shaped = a && ((a.byBranch && typeof a.byBranch === 'object' && !Array.isArray(a.byBranch)) || (a.global && typeof a.global === 'object' && !Array.isArray(a.global)));
+    const ub = shaped && typeof a.unsignedBranch === 'string' ? a.unsignedBranch.trim().toUpperCase() : '';
+    return /^[A-Z]{2,6}$/.test(ub) ? ub : '';
+  }
+  const PROBE = !!window.CLORE_PROBE;
+
   function init(rawCfg) {
-    const SHEET = sheetOf(rawCfg, String(window.CLORE_BRANCH || '').trim().toUpperCase());
+    const SHEET = sheetOf(rawCfg, effectiveBranch(rawCfg));
     const cfg = SHEET ? overlay(rawCfg, SHEET) : rawCfg;
     if (SHEET) void 0;
     const monoNow = () => performance.now();
@@ -303,9 +313,9 @@
       ...promoEntries().map(e => e.url),
       ...closePlan().map(x => x.url),
     ];
-    allTracks.forEach(preload);
+    if (!PROBE) allTracks.forEach(preload);
     state.nextFiller = pickFiller();
-    if (state.nextFiller) preload(state.nextFiller);
+    if (state.nextFiller && !PROBE) preload(state.nextFiller);
     function preload(url) {
       if (!GMXHR) { blobCache[url] = url; return; }
       GMXHR({
@@ -590,7 +600,7 @@
       return nowReal() <= new Date(`${until}T23:59:59`);
     };
 
-    const MY_BRANCH = String(window.CLORE_BRANCH || '').trim().toUpperCase();
+    const MY_BRANCH = effectiveBranch(rawCfg);
     function promoEntries(list) {
       const src = Array.isArray(list) ? list : [];
       return src.map((t) => (typeof t === 'string' ? { url: t } : t)).filter((t) => t && typeof t.url === 'string' && t.url);
@@ -618,10 +628,7 @@
     function promoBranchList() {
       const by = cfg.audio?.byBranch;
       if (!by || typeof by !== 'object' || Array.isArray(by)) return null;
-      if (!MY_BRANCH) {
-        if (promoFirstTime('nobranch')) { }
-        return null;
-      }
+      if (!MY_BRANCH) return null;
       const key = Object.keys(by).find((k) => String(k).trim().toUpperCase() === MY_BRANCH);
       if (key === undefined || !Array.isArray(by[key])) {
         if (promoFirstTime('nolist:' + MY_BRANCH)) { }
@@ -652,15 +659,14 @@
       });
       return out;
     }
-    function storeAudioPlanOn_(lists, branch, day, global, off) {
+    function storeAudioFillPool_(lists, branch, day, global, off) {
       var DAY = /^\d{4}-\d{2}-\d{2}$/;
       var g = global && typeof global === 'object' ? global : {};
       var offs = Array.isArray(off) ? off : [];
       var isG = function (u) { return Object.prototype.hasOwnProperty.call(g, u) && !!g[u]; };
       var live = function (e) { var d = isG(e.url) ? g[e.url] : e; return (!d.from || (DAY.test(d.from) && day >= d.from)) && (!d.until || (DAY.test(d.until) && day <= d.until)); };
-      var slots = (lists[branch] || []).filter(live).slice(0, 2).map(function (e) { return { e: e, src: '' }; });
-      if (slots.length >= 2) return slots;
-      var skip = function (u) { return !isG(u) || g[u].dormant === true || offs.indexOf(u) !== -1 || slots.some(function (s) { return s.e.url === u; }); };
+      var own = (lists[branch] || []).filter(live).slice(0, 2);
+      var skip = function (u) { return !isG(u) || g[u].dormant === true || offs.indexOf(u) !== -1 || own.some(function (e) { return e.url === u; }); };
       var count = {}, pool = [];
       Object.keys(lists).filter(function (c) { return c !== branch; }).sort().forEach(function (c) {
         (lists[c] || []).filter(live).slice(0, 2).forEach(function (e) {
@@ -674,11 +680,21 @@
         var e = { url: u, from: g[u].from || '', until: g[u].until || '' };
         if (!count[u] && !skip(u) && live(e)) pool.push({ e: e, src: '*', at: pool.length });
       });
-      return slots.concat(pool.slice(0, 2 - slots.length).map(function (p) { return { e: p.e, src: p.src }; }));
+      return pool.map(function (p) { return { e: p.e, src: p.src }; });
+    }
+    function storeAudioPlanOn_(lists, branch, day, global, off) {
+      var DAY = /^\d{4}-\d{2}-\d{2}$/;
+      var g = global && typeof global === 'object' ? global : {};
+      var isG = function (u) { return Object.prototype.hasOwnProperty.call(g, u) && !!g[u]; };
+      var live = function (e) { var d = isG(e.url) ? g[e.url] : e; return (!d.from || (DAY.test(d.from) && day >= d.from)) && (!d.until || (DAY.test(d.until) && day <= d.until)); };
+      var slots = (lists[branch] || []).filter(live).slice(0, 2).map(function (e) { return { e: e, src: '' }; });
+      if (slots.length >= 2) return slots;
+      return slots.concat(storeAudioFillPool_(lists, branch, day, global, off).slice(0, 2 - slots.length));
     }
     function promoLists() {
       const by = cfg.audio?.byBranch;
       const out = {};
+      if (!by || typeof by !== 'object' || Array.isArray(by)) return out;
       Object.keys(by).forEach((k) => {
         const code = String(k).trim().toUpperCase();
         if (!/^[A-Z]{2,6}$/.test(code) || !Array.isArray(by[k])) return;
@@ -719,11 +735,71 @@
       const bl = SHEET?.audio?.borrowLevels;
       return (bl && typeof bl === 'object' && !Array.isArray(bl) ? levelOk(bl[url]) : null) ?? STORE_AUDIO_LEVEL_DEFAULT_;
     }
-    function promoActiveEntries() {
-      const day = promoDay();
-      if (promoBranchList() !== null) {
-        return storeAudioPlanOn_(promoLists(), MY_BRANCH, day, promoGlobal(), promoOff()).map((s) => (s.src ? Object.assign({}, s.e, { borrowGain: STORE_AUDIO_LEVEL_GAIN_[borrowLevel(s.e.url)] }) : s.e));
+    function anyLevel(url, src) {
+      const lists = promoLists();
+      const codes = Object.keys(lists).sort();
+      if (src && lists[src]) codes.unshift(src);
+      for (const c of codes) {
+        const line = (lists[c] || []).find((e) => e.url === url);
+        const lv = line ? elementLevel(line) : null;
+        if (lv !== null) return lv;
       }
+      return STORE_AUDIO_LEVEL_DEFAULT_;
+    }
+    function promoMode() {
+      if (promoBranchList() !== null) return 'branch';
+      const a = cfg.audio || {};
+      const shaped = (a.byBranch && typeof a.byBranch === 'object' && !Array.isArray(a.byBranch)) || (rawCfg.audio?.global && typeof rawCfg.audio.global === 'object' && !Array.isArray(rawCfg.audio.global));
+      if (!MY_BRANCH && shaped) return 'any';
+      return 'tracks';
+    }
+    function promoPlan() {
+      const day = promoDay();
+      const mode = promoMode();
+      if (mode === 'tracks') return { mode, own: promoTrackEntries(day), pool: [], need: 0 };
+      const lists = promoLists();
+      const global = promoGlobal();
+      if (mode === 'any') {
+        const pool = storeAudioFillPool_(lists, '', day, global, []).map((s) => Object.assign({}, s.e, { borrowGain: STORE_AUDIO_LEVEL_GAIN_[anyLevel(s.e.url, s.src)] }));
+        return { mode, own: [], pool, need: 2 };
+      }
+      const own = storeAudioPlanOn_(lists, MY_BRANCH, day, global, promoOff()).filter((s) => !s.src).map((s) => s.e);
+      const need = 2 - own.length;
+      const pool = need > 0 ? storeAudioFillPool_(lists, MY_BRANCH, day, global, promoOff()).map((s) => Object.assign({}, s.e, { borrowGain: STORE_AUDIO_LEVEL_GAIN_[borrowLevel(s.e.url)] })) : [];
+      return { mode, own, pool, need };
+    }
+    const PROMO_RR_KEY = 'clore_promo_rotation';
+    function rrRead() {
+      try {
+        const o = JSON.parse(localStorage.getItem(PROMO_RR_KEY) || 'null');
+        return { p: o && Number.isInteger(o.p) && o.p >= 0 ? o.p : 0, last: o && typeof o.last === 'string' ? o.last : '' };
+      } catch (_) { return { p: 0, last: '' }; }
+    }
+    function rrWrite(s) { try { localStorage.setItem(PROMO_RR_KEY, JSON.stringify(s)); } catch (_) {} }
+    function rrIndex(pool, s) {
+      let i = s.p % pool.length;
+      if (pool.length > 1 && pool[i].url === s.last) i = (i + 1) % pool.length;
+      return i;
+    }
+    function promoActiveEntries() {
+      const plan = promoPlan();
+      if (plan.pool.length <= plan.need) return plan.own.concat(plan.pool).slice(0, 2);
+      const s = rrRead();
+      const i = rrIndex(plan.pool, s);
+      const turn = plan.pool.slice(i).concat(plan.pool.slice(0, i));
+      return plan.own.concat(turn.slice(0, plan.need));
+    }
+    function promoTake(n) {
+      const plan = promoPlan();
+      if (n <= plan.own.length) return plan.own[n - 1];
+      if (plan.pool.length <= plan.need) return plan.own.concat(plan.pool)[n - 1];
+      const s = rrRead();
+      const i = rrIndex(plan.pool, s);
+      const e = plan.pool[i];
+      rrWrite({ p: i + 1, last: e.url });
+      return e;
+    }
+    function promoTrackEntries(day) {
       const general = [];
       const mine = [];
       for (const e of promoEntries(cfg.audio?.tracks)) {
@@ -746,12 +822,48 @@
       return STORE_AUDIO_LEVEL_GAIN_[branchLevel(MY_BRANCH)];
     }
 
+    if (PROBE) {
+      const probeTarget = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+      const nameOf = (u) => { const last = String(u).split('/').pop(); try { return decodeURIComponent(last); } catch (_) { return last; } };
+      let probeTrack = null, probeStopAsked = false;
+      probeTarget.CLORE_PROBE_API = {
+        summary() {
+          const plan = promoPlan();
+          const rotating = plan.pool.length > plan.need;
+          const list = rotating ? plan.own.concat(plan.pool) : plan.own.concat(plan.pool).slice(0, 2);
+          return { mode: plan.mode, branch: MY_BRANCH, on: isPromoActive(), count: list.length, names: list.map((e) => nameOf(e.url)), rotating };
+        },
+        async test() {
+          if (!isPromoActive()) return { ok: false, error: 'Announcements are off for this computer today.' };
+          const e = promoActiveEntries()[0];
+          if (!e || !e.url) return { ok: false, error: 'No recording plays on this computer today.' };
+          if (probeTrack) probeTrack.stop();
+          probeStopAsked = false;
+          const t = await createTrack(e.url, entryVolume(e), 0, 'promo');
+          if (!t) return { ok: false, name: nameOf(e.url), error: "The recording didn't start. Check the speakers and try again." };
+          if (probeStopAsked) { t.stop(); return { ok: true, stopped: true, name: nameOf(e.url) }; }
+          probeTrack = t;
+          await waitTrackEnded(t.audio, 60000);
+          if (probeTrack === t) probeTrack = null;
+          return { ok: true, stopped: t.stopped, name: nameOf(e.url) };
+        },
+        stop() {
+          probeStopAsked = true;
+          const t = probeTrack;
+          if (!t) return false;
+          fadeOutGain(t.gain, 150, () => t.stop());
+          return true;
+        },
+      };
+      return;
+    }
+
     async function playPromoUnit(n) {
       if (state.quiet) {
         return;
       }
       const token = state.stopToken;
-      const entry = promoActiveEntries()[n - 1];
+      const entry = promoTake(n);
       const url = entry && entry.url;
       if (!url) {
         state.lastAudioAt = monoNow();

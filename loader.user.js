@@ -1,13 +1,15 @@
 // ==UserScript==
 // @name         [Clore] Store Audio Loader
 // @namespace    http://tampermonkey.net/clore
-// @version      3.3
+// @version      3.4
 // @description  Loads the Cloré store audio player (core.js and config.json). The same file for every store; a store's own file differs only in one baked store code.
 // @updateURL    https://raw.githubusercontent.com/JKK-Clore/store-audio/main/loader.user.js
 // @downloadURL  https://raw.githubusercontent.com/JKK-Clore/store-audio/main/loader.user.js
 // @match        https://www.youtube.com/*
 // @match        https://monumental-lolly-6fc2b3.netlify.app/modules/store_tools.html*
 // @grant        GM_xmlhttpRequest
+// @grant        GM_setValue
+// @grant        GM_getValue
 // @grant        unsafeWindow
 // @connect      raw.githubusercontent.com
 // @run-at       document-end
@@ -16,17 +18,61 @@
 (function () {
   'use strict';
 
+  const LOADER_VERSION = '3.4';
+  const QCN_STORE_BRANCH = '';
+  const BASE = 'https://raw.githubusercontent.com/JKK-Clore/store-audio/main';
+  const LAST_YT_KEY = 'qcnLastYouTubeAt';
+
   if (location.hostname !== 'www.youtube.com') {
-    document.documentElement.dataset.qcnAudioPlayer = '3.3';
+    let probing = null;
+    const probe = () => {
+      if (probing) return probing;
+      probing = new Promise((resolve, reject) => {
+        unsafeWindow.CLORE_BASE = BASE;
+        unsafeWindow.CLORE_BRANCH = QCN_STORE_BRANCH;
+        unsafeWindow.GM_xmlhttpRequest = GM_xmlhttpRequest;
+        unsafeWindow.CLORE_PROBE = true;
+        fetch(`${BASE}/core.js?t=${Date.now()}`)
+          .then((r) => { if (!r.ok) throw new Error('http_' + r.status); return r.text(); })
+          .then((code) => {
+            const script = document.createElement('script');
+            script.textContent = code;
+            (document.head || document.documentElement).appendChild(script);
+            script.remove();
+            let tries = 0;
+            const wait = () => {
+              const api = unsafeWindow.CLORE_PROBE_API;
+              if (api) { resolve(api); return; }
+              if (++tries > 100) { reject(new Error('probe_timeout')); return; }
+              setTimeout(wait, 100);
+            };
+            wait();
+          })
+          .catch(reject);
+      });
+      probing.catch(() => { probing = null; });
+      return probing;
+    };
+    const lastYouTubeAt = () => { const v = Number(GM_getValue(LAST_YT_KEY, 0)); return Number.isFinite(v) && v > 0 ? v : 0; };
+    unsafeWindow.qcnAudioPlayer = {
+      version: LOADER_VERSION,
+      branch: QCN_STORE_BRANCH,
+      get lastYouTubeAt() { return lastYouTubeAt(); },
+      check: () => probe().then((api) => Object.assign({ ok: true, lastYouTubeAt: lastYouTubeAt() }, api.summary()), () => ({ ok: false, error: "Couldn't read the store audio settings." })),
+      test: () => probe().then((api) => api.test(), () => ({ ok: false, error: "Couldn't load the player. Check the internet and try again." })),
+      stop: () => (probing ? probing.then((api) => (typeof api.stop === 'function' ? api.stop() : false), () => false) : Promise.resolve(false)),
+    };
+    document.documentElement.dataset.qcnAudioPlayer = LOADER_VERSION;
     return;
   }
 
-  const QCN_STORE_BRANCH = '';
-
-  const BASE = 'https://raw.githubusercontent.com/JKK-Clore/store-audio/main';
   unsafeWindow.CLORE_BASE = BASE;
   unsafeWindow.CLORE_BRANCH = QCN_STORE_BRANCH;
   unsafeWindow.GM_xmlhttpRequest = GM_xmlhttpRequest;
+
+  const beat = () => { if (typeof unsafeWindow.stateNow === 'function') GM_setValue(LAST_YT_KEY, Date.now()); };
+  setTimeout(beat, 15000);
+  setInterval(beat, 60000);
 
   let ttPolicy = null;
   if (window.trustedTypes && trustedTypes.createPolicy) {
