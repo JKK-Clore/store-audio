@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         [Clore] Store Audio Loader
 // @namespace    http://tampermonkey.net/clore
-// @version      3.4
+// @version      3.5
 // @description  Loads the Cloré store audio player (core.js and config.json). The same file for every store; a store's own file differs only in one baked store code.
 // @updateURL    https://raw.githubusercontent.com/JKK-Clore/store-audio/main/loader-SCB.user.js
 // @downloadURL  https://raw.githubusercontent.com/JKK-Clore/store-audio/main/loader-SCB.user.js
@@ -10,6 +10,7 @@
 // @grant        GM_xmlhttpRequest
 // @grant        GM_setValue
 // @grant        GM_getValue
+// @grant        GM_addValueChangeListener
 // @grant        unsafeWindow
 // @connect      raw.githubusercontent.com
 // @run-at       document-end
@@ -18,7 +19,7 @@
 (function () {
   'use strict';
 
-  const LOADER_VERSION = '3.4';
+  const LOADER_VERSION = '3.5';
   const QCN_STORE_BRANCH = 'SCB';
   const BASE = 'https://raw.githubusercontent.com/JKK-Clore/store-audio/main';
   const LAST_YT_KEY = 'qcnLastYouTubeAt';
@@ -58,6 +59,11 @@
       version: LOADER_VERSION,
       branch: QCN_STORE_BRANCH,
       get lastYouTubeAt() { return lastYouTubeAt(); },
+      onYouTube: (cb) => {
+        if (typeof GM_addValueChangeListener !== 'function') return false;
+        GM_addValueChangeListener(LAST_YT_KEY, (key, oldValue, newValue) => { const v = Number(newValue); if (Number.isFinite(v) && v > 0) cb(v); });
+        return true;
+      },
       check: () => probe().then((api) => Object.assign({ ok: true, lastYouTubeAt: lastYouTubeAt() }, api.summary()), () => ({ ok: false, error: "Couldn't read the store audio settings." })),
       test: () => probe().then((api) => api.test(), () => ({ ok: false, error: "Couldn't load the player. Check the internet and try again." })),
       stop: () => (probing ? probing.then((api) => (typeof api.stop === 'function' ? api.stop() : false), () => false) : Promise.resolve(false)),
@@ -70,8 +76,10 @@
   unsafeWindow.CLORE_BRANCH = QCN_STORE_BRANCH;
   unsafeWindow.GM_xmlhttpRequest = GM_xmlhttpRequest;
 
-  const beat = () => { if (typeof unsafeWindow.stateNow === 'function') GM_setValue(LAST_YT_KEY, Date.now()); };
-  setTimeout(beat, 15000);
+  const beat = () => { if (typeof unsafeWindow.stateNow === 'function') { GM_setValue(LAST_YT_KEY, Date.now()); return true; } return false; };
+  let firstTries = 0;
+  const firstBeat = () => { if (beat() || ++firstTries >= 120) return; setTimeout(firstBeat, 1000); };
+  setTimeout(firstBeat, 1000);
   setInterval(beat, 60000);
 
   let ttPolicy = null;
