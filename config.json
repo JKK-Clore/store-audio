@@ -42,6 +42,11 @@
           "until": "2026-12-13",
           "level": 3,
           "volume": 1
+        },
+        {
+          "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-copy.m4a",
+          "from": "2026-12-01",
+          "until": "2026-12-13"
         }
       ],
       "SCB": [
@@ -86,10 +91,7 @@
         "enabled": true,
         "intervalMin": 30,
         "volume": 1,
-        "borrowLevels": {},
-        "promoOff": [
-          "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-copy.m4a"
-        ]
+        "borrowLevels": {}
       },
       "filler": {
         "tracks": [
