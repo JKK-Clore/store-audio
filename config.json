@@ -52,7 +52,8 @@
         }
       ],
       "SCB": [
-        "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/5085-sheppard-ave-e-7.m4a"
+        "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/5085-sheppard-ave-e-7.m4a",
+        "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/candace.m4a"
       ]
     },
     "global": {
@@ -68,7 +69,8 @@
         "from": "2026-12-01",
         "until": "2026-12-13"
       },
-      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/5085-sheppard-ave-e-7.m4a": {}
+      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/5085-sheppard-ave-e-7.m4a": {},
+      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/candace.m4a": {}
     },
     "loudness": {
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/close/15m.mp3": -21,
@@ -81,7 +83,8 @@
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-3.m4a": -18,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-4.m4a": -17.6,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-copy.m4a": -21.1,
-      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/5085-sheppard-ave-e-7.m4a": -29
+      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/5085-sheppard-ave-e-7.m4a": -29,
+      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/candace.m4a": -18.5
     }
   },
   "filler": {
