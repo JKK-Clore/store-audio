@@ -30,13 +30,6 @@
     "byBranch": {
       "BLW": [
         {
-          "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-3.m4a",
-          "from": "2026-12-01",
-          "until": "2026-12-13",
-          "level": 4,
-          "volume": 1.6
-        },
-        {
           "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-copy.m4a",
           "from": "2026-12-01",
           "until": "2026-12-13",
@@ -58,10 +51,6 @@
       ]
     },
     "global": {
-      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-3.m4a": {
-        "from": "2026-12-01",
-        "until": "2026-12-13"
-      },
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-copy.m4a": {
         "from": "2026-12-01",
         "until": "2026-12-13"
@@ -77,7 +66,6 @@
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/yas-good.m4a": -22.9,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/fareedah-good-good.m4a": -25.1,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/sarah-good-good.m4a": -23.9,
-      "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-3.m4a": -18,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-copy.m4a": -21.1,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/5085-sheppard-ave-e-7.m4a": -29,
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/candace.m4a": -18.5
