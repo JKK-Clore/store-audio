@@ -52,7 +52,11 @@
         }
       ],
       "SCB": [
-        "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/5085-sheppard-ave-e-7.m4a",
+        {
+          "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/5085-sheppard-ave-e-7.m4a",
+          "level": 4,
+          "volume": 1.6
+        },
         {
           "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/candace.m4a",
           "level": 4,
