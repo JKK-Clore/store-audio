@@ -1,11 +1,12 @@
 // ==UserScript==
 // @name         [Clore] Store Audio Loader
 // @namespace    http://tampermonkey.net/clore
-// @version      3.5
+// @version      3.6
 // @description  Loads the Cloré store audio player (core.js and config.json). The same file for every store; a store's own file differs only in one baked store code.
 // @updateURL    https://raw.githubusercontent.com/JKK-Clore/store-audio/main/loader-BLW.user.js
 // @downloadURL  https://raw.githubusercontent.com/JKK-Clore/store-audio/main/loader-BLW.user.js
 // @match        https://www.youtube.com/*
+// @match        https://soundcloud.com/*
 // @match        https://monumental-lolly-6fc2b3.netlify.app/modules/store_tools.html*
 // @grant        GM_xmlhttpRequest
 // @grant        GM_setValue
@@ -19,12 +20,12 @@
 (function () {
   'use strict';
 
-  const LOADER_VERSION = '3.5';
+  const LOADER_VERSION = '3.6';
   const QCN_STORE_BRANCH = 'BLW';
   const BASE = 'https://raw.githubusercontent.com/JKK-Clore/store-audio/main';
   const LAST_YT_KEY = 'qcnLastYouTubeAt';
 
-  if (location.hostname !== 'www.youtube.com') {
+  if (location.hostname !== 'www.youtube.com' && location.hostname !== 'soundcloud.com') {
     let probing = null;
     const probe = () => {
       if (probing) return probing;
