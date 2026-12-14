@@ -104,7 +104,10 @@
         "enabled": true,
         "intervalMin": 15,
         "volume": 1,
-        "borrowLevels": {}
+        "borrowLevels": {},
+        "promoOff": [
+          "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/5085-sheppard-ave-e-7.m4a"
+        ]
       },
       "filler": {
         "tracks": [
