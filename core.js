@@ -36,6 +36,21 @@
   }
   const PROBE = !!window.CLORE_PROBE;
 
+  const IS_SC = typeof location !== 'undefined' && location.hostname === 'soundcloud.com';
+  let scMedia = null;
+  if (IS_SC && !PROBE) {
+    try {
+      const origPlay = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        if (!this.__cloreOwn) scMedia = this;
+        return origPlay.apply(this, arguments);
+      };
+    } catch (e) { }
+  }
+  function siteMedia() {
+    return IS_SC ? scMedia : document.querySelector('video');
+  }
+
   function init(rawCfg) {
     const SHEET = sheetOf(rawCfg, effectiveBranch(rawCfg));
     const cfg = SHEET ? overlay(rawCfg, SHEET) : rawCfg;
@@ -394,7 +409,7 @@
     }
 
     function engageMute() {
-      const video = document.querySelector('video');
+      const video = siteMedia();
       if (!video) return;
       if (!state.muteHold) {
         if (!video.__cloreFadeActive) {
@@ -408,7 +423,7 @@
       if (!state.muteHold) return;
       if (state.handbackPending && !force) return;
       state.muteHold = false;
-      const video = document.querySelector('video');
+      const video = siteMedia();
       if (!video) return;
       video.volume = 0;
       video.muted = false;
@@ -428,7 +443,7 @@
         const poll = () => {
           if (done) return;
           if (abort()) { finish('abort'); return; }
-          const video = document.querySelector('video');
+          const video = siteMedia();
           if (!video) { finish('no-video'); return; }
           if (videoAudible(video, lastCt)) { finish('playing'); return; }
           lastCt = typeof video.currentTime === 'number' ? video.currentTime : null;
@@ -499,6 +514,7 @@
       return new Promise((resolve) => {
         const ctx = getCtx();
         const a = new Audio();
+        a.__cloreOwn = true;
         a.crossOrigin = 'anonymous';
         a.preload = 'auto';
         a.src = blobCache[url] || url;
@@ -1039,10 +1055,11 @@
     }
 
     function isAdShowing() {
+      if (IS_SC) return false;
       return !!document.querySelector('#movie_player.ad-showing, .html5-video-player.ad-showing');
     }
     function syncAdState() {
-      const video = document.querySelector('video');
+      const video = siteMedia();
       if (!video) return;
       wireMuteGuard(video);
       if (state.storeClosed === null) return;
@@ -1125,7 +1142,7 @@
       if (state.pauseDone) return;
       state.pauseDone = true;
       try { localStorage.setItem(PAUSE_LOG_KEY, state.closeDateKey); } catch (_) {}
-      const video = document.querySelector('video');
+      const video = siteMedia();
       if (video && !video.paused) {
         try { video.pause(); } catch (_) {}
       } else {
@@ -1274,7 +1291,7 @@
     }, true));
 
     function cwActive() {
-      return !!cfg.continueWatchingDialog?.enabled;
+      return !IS_SC && !!cfg.continueWatchingDialog?.enabled;
     }
     function keepYouTubeAwake() {
       if (!cwActive() || state.quiet === true) return;
@@ -1295,7 +1312,7 @@
     }
     function resumeIfStalled() {
       if (!cwActive()) return;
-      const video = document.querySelector('video');
+      const video = siteMedia();
       if (!video) return;
       if (!video.paused) { state.cwSawPlaying = true; return; }
       if (!state.cwSawPlaying || state.cwUserPaused || video.ended) return;
@@ -1319,7 +1336,7 @@
     function evaluateMuteTick() {
       renderUnlockBadge();
       stepFades();
-      const video = document.querySelector('video');
+      const video = siteMedia();
       if (state.muteHold && video && !video.muted) video.muted = true;
       if (state.adActive && state.adManaged) {
         const skipBtn = document.querySelector(
@@ -1380,7 +1397,7 @@
       try { cwGuard(); } catch (e) { }
       if (monoNow() - clockSyncedMono > 60000) syncClock('tab-visible').then(() => runTick('visible', true));
       runTick('visible', true);
-      const video = document.querySelector('video');
+      const video = siteMedia();
       if (!video) return;
       wireMuteGuard(video);
       if (!state.muteHold && !state.adActive && video.muted) {
