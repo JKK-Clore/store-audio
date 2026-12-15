@@ -36,6 +36,13 @@
   }
   const PROBE = !!window.CLORE_PROBE;
 
+  const SH = (() => {
+    const b = window.CLORE_SHARED;
+    if (PROBE || !b || typeof b.get !== 'function' || typeof b.set !== 'function') return null;
+    return b;
+  })();
+  const TAB_ID = SH ? String(SH.tabId || (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2))) : '';
+
   const IS_SC = typeof location !== 'undefined' && location.hostname === 'soundcloud.com';
   let scMedia = null;
   if (IS_SC && !PROBE) {
@@ -127,28 +134,39 @@
       syncClock('clock-jump');
     }
 
+    function kvGet(key) {
+      if (SH) {
+        try { const v = SH.get(key); if (typeof v === 'string' && v) return v; } catch (_) {}
+      }
+      try { return localStorage.getItem(key); } catch (_) { return null; }
+    }
+    function kvSet(key, value) {
+      if (SH) { try { SH.set(key, String(value)); } catch (_) {} }
+      try { localStorage.setItem(key, String(value)); } catch (_) {}
+    }
+    function kvRemove(key) {
+      if (SH) { try { SH.set(key, ''); } catch (_) {} }
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
+
     const CLOSE_LOG_KEY = 'clore_close_log';
     function loadCloseLog(dateKey) {
       try {
-        const raw = JSON.parse(localStorage.getItem(CLOSE_LOG_KEY) || 'null');
+        const raw = JSON.parse(kvGet(CLOSE_LOG_KEY) || 'null');
         if (raw && raw.date === dateKey && Array.isArray(raw.done)) return new Set(raw.done);
       } catch (_) {}
       return new Set();
     }
     function saveCloseLog() {
-      try {
-        localStorage.setItem(CLOSE_LOG_KEY, JSON.stringify({
-          date: state.closeDateKey, done: [...state.playedCloseOffsets],
-        }));
-      } catch (_) {}
+      kvSet(CLOSE_LOG_KEY, JSON.stringify({
+        date: state.closeDateKey, done: [...state.playedCloseOffsets],
+      }));
     }
     const markClose   = (min) => { state.playedCloseOffsets.add(min);    saveCloseLog(); };
     const unmarkClose = (min) => { state.playedCloseOffsets.delete(min); saveCloseLog(); };
 
     const PAUSE_LOG_KEY = 'clore_pause_done';
-    const loadPauseDone = (dateKey) => {
-      try { return localStorage.getItem(PAUSE_LOG_KEY) === dateKey; } catch (_) { return false; }
-    };
+    const loadPauseDone = (dateKey) => kvGet(PAUSE_LOG_KEY) === dateKey;
 
     const state = {
       storeClosed: null,
@@ -186,6 +204,105 @@
     };
     const blobCache = {};
     const activeTracks = new Set();
+
+    const LEASE_KEY = 'leader', LAST_KEY = 'lastAudioAt', PTYPE_KEY = 'lastPromoType', DUCK_KEY = 'duck', PAUSE_CMD_KEY = 'pauseCmd';
+    const LEASE_MS = 6000, LEASE_RENEW_MS = 2000, DUCK_TTL_MS = 8000, DUCK_RENEW_MS = 1000, PAUSE_CMD_FRESH_MS = 15000;
+    const shared = { leader: !SH, ducking: false, duckWroteAt: 0, remoteDuck: false, pauseSeenAt: 0 };
+    function readRaw(key) { if (!SH) return ''; try { const v = SH.get(key); return typeof v === 'string' ? v : ''; } catch (_) { return ''; } }
+    function readJson(key) { const v = readRaw(key); if (!v) return null; try { return JSON.parse(v); } catch (_) { return null; } }
+    function writeJson(key, o) { if (!SH) return; try { SH.set(key, JSON.stringify(o)); } catch (_) {} }
+    function mayAnnounce() { return !SH || shared.leader; }
+    function mediaPlaying() { const m = siteMedia(); return !!m && !m.paused && !m.ended; }
+    function musicOk() { return mediaPlaying() && audioReady(); }
+    function leaderTick() {
+      if (!SH) return true;
+      const now = Date.now();
+      const L = readJson(LEASE_KEY);
+      const ok = musicOk();
+      if (L && L.tab === TAB_ID) {
+        if (!shared.leader) {
+          shared.leader = true;
+          if (state.closeDateKey) { state.playedCloseOffsets = loadCloseLog(state.closeDateKey); state.pauseDone = loadPauseDone(state.closeDateKey); }
+        }
+        if (now - (Number(L.at) || 0) >= LEASE_RENEW_MS || !!L.ok !== ok) writeJson(LEASE_KEY, { tab: TAB_ID, at: now, ok });
+        return true;
+      }
+      if (shared.leader) { shared.leader = false; }
+      const expired = !L || !(now - Number(L.at) < LEASE_MS);
+      if (expired || (ok && !L.ok)) writeJson(LEASE_KEY, { tab: TAB_ID, at: now, ok });
+      return false;
+    }
+    function duckTick() {
+      if (!SH) return;
+      const now = Date.now();
+      const announcing = state.unitPlaying || state.closePlaying;
+      if (announcing) {
+        if (!shared.ducking || now - shared.duckWroteAt >= DUCK_RENEW_MS) {
+          writeJson(DUCK_KEY, { tab: TAB_ID, until: now + DUCK_TTL_MS });
+          shared.ducking = true;
+          shared.duckWroteAt = now;
+        }
+      } else if (shared.ducking) {
+        shared.ducking = false;
+        const mine = readJson(DUCK_KEY);
+        if (mine && mine.tab === TAB_ID) writeJson(DUCK_KEY, { tab: TAB_ID, until: 0 });
+      }
+      const d = readJson(DUCK_KEY);
+      const remote = !!d && d.tab !== TAB_ID && Number(d.until) > now;
+      if (remote && !shared.remoteDuck) {
+        if (!mediaPlaying() && !state.muteHold) return;
+        shared.remoteDuck = true;
+        engageMute();
+      } else if (!remote && shared.remoteDuck) {
+        shared.remoteDuck = false;
+        if (state.adActive) {
+          if (state.adManaged && !state.chainActive && !state.quiet) runAdChain(true);
+          return;
+        }
+        if (!state.chainActive && !state.unitPlaying && !state.closePlaying && !state.handbackPending) restoreVideo(CROSS_MS());
+      }
+    }
+    function followPauseCmd() {
+      if (!SH) return;
+      const c = readJson(PAUSE_CMD_KEY);
+      if (!c || c.tab === TAB_ID || c.date !== state.closeDateKey) return;
+      const at = Number(c.at) || 0;
+      if (at === shared.pauseSeenAt || Date.now() - at > PAUSE_CMD_FRESH_MS) return;
+      shared.pauseSeenAt = at;
+      state.pauseDone = true;
+      const video = siteMedia();
+      if (video && !video.paused) {
+        try { video.pause(); } catch (_) {}
+      }
+    }
+    function sinceLastAudioMs() {
+      if (SH) {
+        const t = Number(readRaw(LAST_KEY));
+        if (Number.isFinite(t) && t > 0) return Date.now() - t;
+      }
+      return monoNow() - state.lastAudioAt;
+    }
+    function markAudioNow() {
+      state.lastAudioAt = monoNow();
+      if (SH) { try { SH.set(LAST_KEY, String(Date.now())); } catch (_) {} }
+    }
+    function seedAudioClock() {
+      state.lastAudioAt = monoNow();
+      if (!SH) return;
+      const t = Number(readRaw(LAST_KEY));
+      const age = Date.now() - t;
+      if (Number.isFinite(t) && t > 0 && age >= 0 && age < (Number(cfg.audio?.intervalMin) || 0) * 60 * 1000) return;
+      try { SH.set(LAST_KEY, String(Date.now())); } catch (_) {}
+    }
+    if (SH) {
+      if (typeof SH.on === 'function') { try { SH.on(DUCK_KEY, () => { try { duckTick(); } catch (_) {} }); } catch (_) {} }
+      if (typeof window.addEventListener === 'function') {
+        window.addEventListener('pagehide', () => {
+          if (shared.leader) writeJson(LEASE_KEY, { tab: '', at: 0, ok: false });
+          if (shared.ducking) writeJson(DUCK_KEY, { tab: TAB_ID, until: 0 });
+        });
+      }
+    }
     const CLOSE_LATE_MAX_MIN = 3;
     const TICK_MIN_GAP_MS = 400;
     const CLOSE_LOCK_MIN = 30;
@@ -787,11 +904,11 @@
     const PROMO_RR_KEY = 'clore_promo_rotation';
     function rrRead() {
       try {
-        const o = JSON.parse(localStorage.getItem(PROMO_RR_KEY) || 'null');
+        const o = JSON.parse(kvGet(PROMO_RR_KEY) || 'null');
         return { p: o && Number.isInteger(o.p) && o.p >= 0 ? o.p : 0, last: o && typeof o.last === 'string' ? o.last : '' };
       } catch (_) { return { p: 0, last: '' }; }
     }
-    function rrWrite(s) { try { localStorage.setItem(PROMO_RR_KEY, JSON.stringify(s)); } catch (_) {} }
+    function rrWrite(s) { kvSet(PROMO_RR_KEY, JSON.stringify(s)); }
     function rrIndex(pool, s) {
       let i = s.p % pool.length;
       if (pool.length > 1 && pool[i].url === s.last) i = (i + 1) % pool.length;
@@ -882,12 +999,13 @@
       const entry = promoTake(n);
       const url = entry && entry.url;
       if (!url) {
-        state.lastAudioAt = monoNow();
+        markAudioNow();
         return;
       }
       state.unitPlaying = true;
-      state.lastAudioAt = monoNow();
+      markAudioNow();
       engageMute();
+      duckTick();
       const volume = entryVolume(entry);
       await playChime(volume);
       if (state.quiet || token !== state.stopToken) {
@@ -901,7 +1019,8 @@
         return;
       }
       state.lastPromoType = n;
-      state.lastAudioAt = monoNow();
+      if (SH) { try { SH.set(PTYPE_KEY, String(n)); } catch (_) {} }
+      markAudioNow();
       state.unitPlaying = false;
     }
 
@@ -914,6 +1033,7 @@
         stopNonCloseAudio(`close-${min}`);
         state.closePlaying = true;
         engageMute();
+        duckTick();
         let heard = 0;
         try {
           for (let i = 0; i < repeat; i++) {
@@ -1002,7 +1122,7 @@
       const token = state.stopToken;
       state.chainActive = true;
 
-      if (!startAtFiller && isPromoActive() && !state.quiet) {
+      if (!startAtFiller && isPromoActive() && mayAnnounce() && !state.quiet) {
         await playPromoUnit(1);
         if (state.quiet || token !== state.stopToken) { finishChain(); return; }
         if (!state.adActive) { restoreVideo(CROSS_MS()); finishChain(); return; }
@@ -1016,7 +1136,7 @@
           break;
         }
         if (!state.adActive || state.quiet || token !== state.stopToken) break;
-        if (!promo2Done && isPromoActive() && !state.quiet) {
+        if (!promo2Done && isPromoActive() && mayAnnounce() && !state.quiet) {
           await playPromoUnit(2);
           promo2Done = true;
           if (state.quiet || token !== state.stopToken) break;
@@ -1032,7 +1152,9 @@
     }
 
     async function watchdogFire() {
-      let n = state.lastPromoType === 1 ? 2 : 1;
+      let lastType = state.lastPromoType;
+      if (SH) { const t = Number(readRaw(PTYPE_KEY)); if (t === 1 || t === 2) lastType = t; }
+      let n = lastType === 1 ? 2 : 1;
       if (n === 2 && promoActiveUrls().length < 2) n = 1;
       await playPromoUnit(n);
       if (state.adActive && state.adManaged && !state.quiet) {
@@ -1072,7 +1194,7 @@
           if (state.unitPlaying || state.chainActive || state.closePlaying) {
           } else {
             engageMute();
-            if (!state.quiet) runAdChain(false);
+            if (!state.quiet && !shared.remoteDuck) runAdChain(false);
           }
         }
       } else if (!adShowing && state.adActive) {
@@ -1141,7 +1263,8 @@
     function stopPlaybackOnce(reason) {
       if (state.pauseDone) return;
       state.pauseDone = true;
-      try { localStorage.setItem(PAUSE_LOG_KEY, state.closeDateKey); } catch (_) {}
+      kvSet(PAUSE_LOG_KEY, state.closeDateKey);
+      if (SH) writeJson(PAUSE_CMD_KEY, { date: state.closeDateKey, at: Date.now(), tab: TAB_ID });
       const video = siteMedia();
       if (video && !video.paused) {
         try { video.pause(); } catch (_) {}
@@ -1206,6 +1329,8 @@
       if (monoNow() - clockSyncedMono >= CLOCK_RESYNC_MS) syncClock('periodic-resync');
       const now = nowReal();
       syncCloseDate(now);
+      leaderTick();
+      duckTick();
       const diff = minsToClose(now);
 
       const override = localStorage.getItem('clore_test_closed');
@@ -1220,7 +1345,7 @@
         state.quiet = quiet;
         if (quiet) {
         } else {
-          state.lastAudioAt = monoNow();
+          if (first) seedAudioClock(); else markAudioNow();
         }
       }
 
@@ -1231,16 +1356,17 @@
         const wasClosed = state.storeClosed === true;
         state.storeClosed = false;
         if (wasClosed) {
-          state.lastAudioAt = monoNow();
+          markAudioNow();
         } else {
         }
       }
 
-      if (diff > 0 && diff <= PAUSE_AT_MIN) {
+      if (mayAnnounce() && diff > 0 && diff <= PAUSE_AT_MIN) {
         stopPlaybackOnce(`${PAUSE_AT_MIN} min before close`);
       }
+      followPauseCmd();
 
-      evaluateClosingBroadcasts(diff);
+      if (mayAnnounce()) evaluateClosingBroadcasts(diff);
       state.lastDiffMin = diff;
 
       const promoActive = isPromoActive();
@@ -1261,7 +1387,8 @@
       if (cfg.audio?.enabled && promoActive
           && !state.quiet && !state.adActive
           && !state.chainActive && !state.unitPlaying && !state.closePlaying
-          && monoNow() - state.lastAudioAt >= cfg.audio.intervalMin * 60 * 1000) {
+          && mayAnnounce()
+          && sinceLastAudioMs() >= cfg.audio.intervalMin * 60 * 1000) {
         watchdogFire();
       }
 
@@ -1336,6 +1463,7 @@
     function evaluateMuteTick() {
       renderUnlockBadge();
       stepFades();
+      duckTick();
       const video = siteMedia();
       if (state.muteHold && video && !video.muted) video.muted = true;
       if (state.adActive && state.adManaged) {
@@ -1451,8 +1579,8 @@
     };
     globalTarget.syncClock = () => syncClock('manual').then(() => globalTarget.stateNow());
     globalTarget.forceCloseLogClear = () => {
-      localStorage.removeItem(CLOSE_LOG_KEY);
-      localStorage.removeItem(PAUSE_LOG_KEY);
+      kvRemove(CLOSE_LOG_KEY);
+      kvRemove(PAUSE_LOG_KEY);
       state.playedCloseOffsets.clear();
       state.closeRetryAt = {};
       state.closeSkipLogged = new Set();
@@ -1460,6 +1588,7 @@
     };
     globalTarget.forceWatchdog = () => {
       state.lastAudioAt = monoNow() - (cfg.audio.intervalMin * 60 * 1000) - 1000;
+      if (SH) { try { SH.set(LAST_KEY, String(Date.now() - (cfg.audio.intervalMin * 60 * 1000) - 1000)); } catch (_) {} }
     };
     globalTarget.stateNow = () => {
     };
