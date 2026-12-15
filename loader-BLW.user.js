@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         [Clore] Store Audio Loader
 // @namespace    http://tampermonkey.net/clore
-// @version      3.6
+// @version      3.7
 // @description  Loads the Cloré store audio player (core.js and config.json). The same file for every store; a store's own file differs only in one baked store code.
 // @updateURL    https://raw.githubusercontent.com/JKK-Clore/store-audio/main/loader-BLW.user.js
 // @downloadURL  https://raw.githubusercontent.com/JKK-Clore/store-audio/main/loader-BLW.user.js
@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  const LOADER_VERSION = '3.6';
+  const LOADER_VERSION = '3.7';
   const QCN_STORE_BRANCH = 'BLW';
   const BASE = 'https://raw.githubusercontent.com/JKK-Clore/store-audio/main';
   const LAST_YT_KEY = 'qcnLastYouTubeAt';
@@ -76,6 +76,18 @@
   unsafeWindow.CLORE_BASE = BASE;
   unsafeWindow.CLORE_BRANCH = QCN_STORE_BRANCH;
   unsafeWindow.GM_xmlhttpRequest = GM_xmlhttpRequest;
+
+  const SHARED_PREFIX = 'qcnShared.';
+  unsafeWindow.CLORE_SHARED = {
+    tabId: Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2),
+    get: (k) => { const v = GM_getValue(SHARED_PREFIX + k, ''); return typeof v === 'string' ? v : ''; },
+    set: (k, v) => { GM_setValue(SHARED_PREFIX + k, String(v)); },
+    on: (k, cb) => {
+      if (typeof GM_addValueChangeListener !== 'function') return false;
+      GM_addValueChangeListener(SHARED_PREFIX + k, (name, oldValue, newValue, remote) => { try { cb(typeof newValue === 'string' ? newValue : '', !!remote); } catch (_) {} });
+      return true;
+    },
+  };
 
   const beat = () => { if (typeof unsafeWindow.stateNow === 'function') { GM_setValue(LAST_YT_KEY, Date.now()); return true; } return false; };
   let firstTries = 0;
