@@ -152,7 +152,7 @@
     },
     "SCB": {
       "audio": {
-        "enabled": true,
+        "enabled": false,
         "intervalMin": 15,
         "volume": 1,
         "promoOff": [
