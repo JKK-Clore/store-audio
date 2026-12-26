@@ -38,9 +38,7 @@
           "until": "2027-01-03"
         }
       ],
-      "SCB": [
-        "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/candace.m4a"
-      ]
+      "SCB": []
     },
     "global": {
       "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/5085-sheppard-ave-e-7.m4a": {},
@@ -155,7 +153,8 @@
           "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-1.m4a",
           "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/holiday-glam-promo-1.m4a",
           "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/5085-sheppard-ave-e-7.m4a",
-          "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/crisia.m4a"
+          "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/crisia.m4a",
+          "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/candace.m4a"
         ]
       },
       "filler": {
