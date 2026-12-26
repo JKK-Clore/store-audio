@@ -45,11 +45,13 @@
 
   const IS_SC = typeof location !== 'undefined' && location.hostname === 'soundcloud.com';
   let scMedia = null;
+  let scOnPlay = null;
+  const scMuted = new Set();
   if (IS_SC && !PROBE) {
     try {
       const origPlay = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = function () {
-        if (!this.__cloreOwn) scMedia = this;
+        if (!this.__cloreOwn) { scMedia = this; if (scOnPlay) { try { scOnPlay(this); } catch (_) {} } }
         return origPlay.apply(this, arguments);
       };
     } catch (e) { }
@@ -535,12 +537,19 @@
         state.muteHold = true;
       }
       video.muted = true;
+      if (IS_SC) scMuted.add(video);
     }
+    if (IS_SC) scOnPlay = (el) => {
+      if (!state.muteHold) return;
+      el.muted = true;
+      scMuted.add(el);
+    };
     function restoreVideo(ms, force) {
       if (!state.muteHold) return;
       if (state.handbackPending && !force) return;
       state.muteHold = false;
       const video = siteMedia();
+      if (IS_SC) { scMuted.forEach((el) => { if (el !== video) el.muted = false; }); scMuted.clear(); }
       if (!video) return;
       video.volume = 0;
       video.muted = false;
@@ -1177,7 +1186,7 @@
     }
 
     function isAdShowing() {
-      if (IS_SC) return false;
+      if (IS_SC) return !!document.querySelector('.playbackSoundBadge.is-adPlaying');
       return !!document.querySelector('#movie_player.ad-showing, .html5-video-player.ad-showing');
     }
     function syncAdState() {
@@ -1465,7 +1474,8 @@
       stepFades();
       duckTick();
       const video = siteMedia();
-      if (state.muteHold && video && !video.muted) video.muted = true;
+      if (state.muteHold && video && !video.muted) { video.muted = true; if (IS_SC) scMuted.add(video); }
+      if (IS_SC) syncAdState();
       if (state.adActive && state.adManaged) {
         const skipBtn = document.querySelector(
           '.ytp-skip-ad-button, .ytp-ad-skip-button, button.ytp-ad-skip-button-modern'
