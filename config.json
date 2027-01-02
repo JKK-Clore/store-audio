@@ -28,7 +28,12 @@
     "volume": 1,
     "tracks": [],
     "byBranch": {
-      "BLW": [],
+      "BLW": [
+        {
+          "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-1.m4a",
+          "until": "2027-01-03"
+        }
+      ],
       "SCB": [
         "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/5085-sheppard-ave-e-7.m4a"
       ]
@@ -68,7 +73,6 @@
         "borrowLevels": {},
         "promoOff": [
           "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/holiday-glam-promo-1.m4a",
-          "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-1.m4a",
           "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/boxing-day-promo-1.m4a",
           "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/boxing-day-promo-2.m4a"
         ]
