@@ -72,7 +72,7 @@
     "BLW": {
       "audio": {
         "enabled": true,
-        "intervalMin": 15,
+        "intervalMin": 20,
         "volume": 1,
         "borrowLevels": {},
         "promoOff": [
