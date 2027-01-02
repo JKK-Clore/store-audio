@@ -32,14 +32,14 @@
         {
           "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/bathurst-st-2-1.m4a",
           "until": "2027-01-03",
-          "level": 2,
-          "volume": 0.6
+          "level": 3,
+          "volume": 1
         },
         {
           "url": "https://raw.githubusercontent.com/JKK-Clore/store-audio/main/audio/promo/holiday-glam-promo-1.m4a",
           "until": "2027-01-03",
-          "level": 2,
-          "volume": 0.6
+          "level": 3,
+          "volume": 1
         }
       ],
       "SCB": [
